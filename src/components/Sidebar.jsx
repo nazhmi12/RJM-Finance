@@ -1,15 +1,22 @@
-import { LayoutDashboard, ArrowDownLeft, ArrowUpRight, FileText, Wallet, Drumstick, X, Users, LogOut } from 'lucide-react';
+import { LayoutDashboard, ArrowDownLeft, ArrowUpRight, FileText, Wallet, Receipt, Drumstick, X, Users, LogOut, ClipboardList } from 'lucide-react';
 
 const links = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'income', label: 'Uang Masuk', icon: ArrowDownLeft },
   { id: 'expense', label: 'Uang Keluar', icon: ArrowUpRight },
   { id: 'receivables', label: 'Piutang', icon: Wallet },
+  { id: 'invoices', label: 'Invoicing', icon: Receipt },
   { id: 'reports', label: 'Laporan', icon: FileText },
 ];
 
 export default function Sidebar({ page, setPage, open, setOpen, isAdmin, profile, onLogout }) {
-  const menuLinks = isAdmin ? [...links, { id: 'team', label: 'Tim & Akses', icon: Users }] : links;
+  const menuLinks = isAdmin
+    ? [
+        ...links,
+        { id: 'team', label: 'Tim & Akses', icon: Users },
+        { id: 'logs', label: 'Log Aktivitas', icon: ClipboardList },
+      ]
+    : links;
   return (
     <>
       {open && <div className="mobile-scrim" onClick={() => setOpen(false)} />}
@@ -43,7 +50,8 @@ export default function Sidebar({ page, setPage, open, setOpen, isAdmin, profile
             <div className="chicken-emoji">🐓</div>
             <strong>Kelola bisnis lebih rapi</strong>
             <p>
-              Masuk sebagai <b>{profile?.full_name || 'Pengguna'}</b> ({isAdmin ? 'Admin' : 'Karyawan'}).
+              Masuk sebagai <b>{profile?.full_name || 'Pengguna'}</b> (
+              {profile?.is_superadmin ? 'Superadmin' : isAdmin ? 'Admin' : 'Karyawan'}).
             </p>
             <button type="button" className="sidebar-logout" onClick={onLogout}>
               <LogOut size={13} /> Keluar akun

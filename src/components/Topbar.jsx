@@ -118,7 +118,9 @@ export default function Topbar({
           <div className="avatar">{initials || 'RJ'}</div>
           <div className="user-meta">
             <b>{profile?.full_name || 'Pengguna'}</b>
-            <small>{profile?.role === 'admin' ? 'Admin' : 'Karyawan'}</small>
+            <small>
+              {profile?.is_superadmin ? 'Superadmin' : profile?.role === 'admin' ? 'Admin' : 'Karyawan'}
+            </small>
           </div>
           <button
             type="button"

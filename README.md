@@ -8,6 +8,8 @@ Aplikasi pencatatan keuangan sederhana dengan React + Vite + Supabase.
 - Catat piutang tanpa menganggapnya sebagai uang masuk.
 - Catat pembayaran piutang sebagian atau penuh. Setiap pembayaran otomatis menjadi transaksi pemasukan dan mengurangi sisa piutang.
 - Riwayat transaksi dan laporan bulanan.
+- Log aktivitas khusus admin untuk perubahan transaksi, piutang, invoice, dan akses anggota.
+- Admin memakai username/password dan dapat mengelola akun Admin/Karyawan lain. Akun Superadmin utama dilindungi dari perubahan oleh Admin biasa.
 - Data demo lokal jika Supabase belum dikonfigurasi.
 
 ## Menjalankan aplikasi
@@ -16,18 +18,24 @@ Aplikasi pencatatan keuangan sederhana dengan React + Vite + Supabase.
    ```bash
    npm install
    ```
-3. Salin `.env.example` menjadi `.env` lalu isi URL dan anon key dari Supabase.
-4. Jalankan SQL pada `supabase/schema.sql` melalui Supabase Dashboard → SQL Editor.
-5. Jalankan:
+3. Salin `.env.example` menjadi `.env` lalu isi URL dan publishable key dari Supabase.
+4. Untuk database baru, jalankan `supabase/schema.sql` melalui Supabase Dashboard → SQL Editor. Untuk database lama, jalankan semua file di `supabase/migrations/` berdasarkan urutan nama.
+5. Untuk mode demo lokal tanpa Supabase:
    ```bash
    npm run dev
    ```
 
 ## Catatan penting Supabase
-- Gunakan **anon/public key**, jangan pernah menaruh `service_role` key di frontend.
-- Schema menggunakan RLS. Untuk tahap awal, kebijakan mengizinkan akses bagi pengguna yang sudah login.
-- Buat akun pengguna melalui Supabase Authentication → Users, lalu login menggunakan form aplikasi.
-- Untuk penggunaan multi-user/produksi, tambahkan kolom `owner_id` dan kebijakan RLS per pengguna/perusahaan.
+- Gunakan **publishable/anon key** pada frontend. Jangan pernah menaruh `service_role` key pada variabel `VITE_*` atau source browser.
+- Schema menggunakan RLS dan hanya ada satu perusahaan, CV Rizky Jaya Mandiri. Nonaktifkan public signups di Supabase Auth; user pertama yang dibuat dari Dashboard menjadi Superadmin. Admin dapat mempromosikan beberapa akun lain menjadi Admin.
+- Migrasi `20261203_single_admin_rjm.sql` menyatukan data perusahaan lama ke RJM dan mengubah akun Admin lama menjadi Karyawan. Jalankan satu kali pada database lama.
+- Jika migrasi tersebut sudah dijalankan, jalankan ulang versi terbaru `20261203_single_admin_service_role.sql`. File ini mengaktifkan reset password, penghapusan akun non-Superadmin dengan riwayat keuangan tetap tersimpan, pengaturan role Admin/Karyawan, dan perlindungan Superadmin utama. Tidak ada tabel baru; nama pembuat transaksi yang terkait akun terhapus akan dikosongkan.
+- Untuk membuat Admin, di Supabase Dashboard → Authentication → Users pilih **Add user**. Gunakan email `superadmin@rjm.local` agar login bisa memakai username `superadmin`, lalu tetapkan password. Akun pertama otomatis menjadi Admin; setelah itu Admin membuat akun Karyawan dari halaman Tim.
+- Deploy melalui Vercel, lalu atur variabel server-only `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY`. Jangan awali variabel server dengan `VITE_` atau menaruh service role key di browser.
+- Jika menjalankan lokal dengan Supabase aktif, gunakan Vercel CLI (`vercel dev`) agar endpoint `/api/*` ikut berjalan. `npm run dev` hanya menjalankan Vite dan cocok untuk mode demo lokal.
+- URL aplikasi selalu menampilkan halaman login. Admin login memakai username (alamat internal `username@rjm.local`) atau email; Karyawan login memakai email dan password.
+- Akun Admin menggunakan alias internal `username@rjm.local` untuk autentikasi Supabase; tidak memerlukan Gmail dan tidak menerima email.
+- Mode tanpa kredensial Supabase hanya menyimpan data lokal pada browser/perangkat tersebut, bukan sinkronisasi antar pengguna.
 
 ## Struktur folder
 - `src/components/` komponen UI terpisah.
@@ -35,6 +43,7 @@ Aplikasi pencatatan keuangan sederhana dengan React + Vite + Supabase.
 - `src/lib/` koneksi Supabase dan fungsi data.
 - `src/utils/` format rupiah dan tanggal.
 - `supabase/schema.sql` struktur database, indeks, dan RLS.
+- `api/` endpoint server untuk pembuatan dan pengelolaan akun Karyawan.
 
 ## Aturan pencatatan
 Penjualan yang belum dibayar disimpan sebagai `receivables`, bukan sebagai pemasukan. Saat pembayaran dicatat, aplikasi membuat transaksi `income` sebesar nominal yang dibayar dan memperbarui `paid_amount` serta `status` piutang. Pembayaran sebagian didukung.

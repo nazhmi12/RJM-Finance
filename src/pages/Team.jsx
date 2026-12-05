@@ -1,4 +1,4 @@
-import { Users, ShieldCheck, UserRound, MailPlus, Info, UserPlus, Trash2 } from 'lucide-react';
+import { Users, ShieldCheck, UserRound, UserPlus, Trash2, KeyRound } from 'lucide-react';
 import { useState } from 'react';
 import { isSupabaseConfigured } from '../lib/supabase';
 
@@ -6,25 +6,42 @@ export default function Team({
   team = [],
   profile,
   onAddMember,
-  onChangeRole,
+  onUpdatePassword,
   onRemoveMember,
+  onChangeRole,
 }) {
   const [form, setForm] = useState({
     full_name: '',
     email: '',
     password: '',
-    role: 'staff',
   });
   const [busy, setBusy] = useState(false);
+  const [passwordUserId, setPasswordUserId] = useState('');
+  const [memberPassword, setMemberPassword] = useState('');
+  const [memberActionBusy, setMemberActionBusy] = useState(false);
 
   async function handleAdd(e) {
     e.preventDefault();
     setBusy(true);
     try {
       await onAddMember?.(form);
-      setForm({ full_name: '', email: '', password: '', role: 'staff' });
+      setForm({ full_name: '', email: '', password: '' });
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handlePasswordReset(e, person) {
+    e.preventDefault();
+    setMemberActionBusy(true);
+    try {
+      const updated = await onUpdatePassword?.(person, memberPassword);
+      if (updated !== false) {
+        setPasswordUserId('');
+        setMemberPassword('');
+      }
+    } finally {
+      setMemberActionBusy(false);
     }
   }
 
@@ -34,7 +51,10 @@ export default function Team({
         <div>
           <span className="eyebrow">PENGELOLA AKUN</span>
           <h2>Tim & akses pengguna</h2>
-          <p>Kelola akses admin dan karyawan untuk CV Rizky Jaya Mandiri.</p>
+          <p>
+            Superadmin terlindungi dari perubahan oleh Admin biasa. Admin dapat mengelola akun lain,
+            tetapi hanya Superadmin yang dapat mengelola akun Superadmin.
+          </p>
         </div>
       </div>
 
@@ -64,119 +84,153 @@ export default function Team({
         <div className="team-list">
           {team.map((person) => {
             const isSelf = person.user_id === profile?.user_id;
+            const isStaff = person.role !== 'admin';
+            const isProtectedSuperadmin = person.is_superadmin && !profile?.is_superadmin;
             return (
-              <div className="team-row" key={person.user_id}>
-                <div className="team-avatar">
-                  {(person.full_name || 'U').slice(0, 1).toUpperCase()}
+              <div className="team-member-item" key={person.user_id}>
+                <div className="team-row">
+                  <div className="team-avatar">
+                    {(person.full_name || 'U').slice(0, 1).toUpperCase()}
+                  </div>
+                  <div className="team-person">
+                    <b>
+                      {person.full_name || 'Pengguna'} {isSelf ? '(Anda)' : ''}
+                    </b>
+                    <small>
+                      {person.role === 'admin' && person.username
+                        ? `@${person.username}`
+                        : person.email || (isSelf ? 'Akun yang sedang digunakan' : 'Anggota perusahaan')}
+                    </small>
+                  </div>
+                  <div className="team-row-actions">
+                    <span className={`role-chip ${person.role === 'admin' ? 'admin' : 'staff'}`}>
+                      {person.is_superadmin ? 'Superadmin' : person.role === 'admin' ? 'Admin' : 'Karyawan'}
+                    </span>
+                    {isProtectedSuperadmin && (
+                      <span className="team-protected-note">Dilindungi</span>
+                    )}
+                    {!isSelf && !isProtectedSuperadmin && (
+                      <>
+                        <button
+                          type="button"
+                          className="team-action-btn"
+                          title="Ubah password"
+                          aria-label={`Ubah password ${person.full_name}`}
+                          onClick={() => {
+                            setPasswordUserId((current) => current === person.user_id ? '' : person.user_id);
+                            setMemberPassword('');
+                          }}
+                        >
+                          <KeyRound size={14} />
+                          <span>Password</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="team-action-btn"
+                          title={isStaff ? 'Jadikan Admin' : 'Jadikan Karyawan'}
+                          aria-label={`${isStaff ? 'Jadikan' : 'Turunkan'} ${person.full_name} ${isStaff ? 'Admin' : 'Karyawan'}`}
+                          onClick={() => onChangeRole?.(person, isStaff ? 'admin' : 'staff')}
+                        >
+                          <ShieldCheck size={14} />
+                          <span>{isStaff ? 'Jadikan Admin' : 'Jadikan Karyawan'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="team-action-btn danger"
+                          title="Hapus anggota"
+                          aria-label={`Hapus ${person.full_name}`}
+                          onClick={() => onRemoveMember?.(person)}
+                        >
+                          <Trash2 size={14} />
+                          <span>Hapus</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
-                <div className="team-person">
-                  <b>
-                    {person.full_name || 'Pengguna'} {isSelf ? '(Anda)' : ''}
-                  </b>
-                  <small>
-                    {person.email || (isSelf ? 'Akun yang sedang digunakan' : 'Anggota perusahaan')}
-                  </small>
-                </div>
-                <div className="team-row-actions">
-                  <select
-                    aria-label={`Peran untuk ${person.full_name || 'pengguna'}`}
-                    className="role-select"
-                    value={person.role}
-                    onChange={(e) => onChangeRole?.(person.user_id, e.target.value)}
-                  >
-                    <option value="admin">Admin</option>
-                    <option value="staff">Karyawan</option>
-                  </select>
-                  {!isSupabaseConfigured && !isSelf && (
+                {passwordUserId === person.user_id && (
+                  <form className="team-password-form" onSubmit={(e) => handlePasswordReset(e, person)}>
+                    <input
+                      required
+                      type="password"
+                      minLength={8}
+                      autoComplete="new-password"
+                      placeholder="Password baru (min. 8 karakter)"
+                      value={memberPassword}
+                      onChange={(e) => setMemberPassword(e.target.value)}
+                    />
+                    <button type="submit" className="btn btn-primary" disabled={memberActionBusy}>
+                      {memberActionBusy ? 'Menyimpan...' : 'Simpan password'}
+                    </button>
                     <button
                       type="button"
-                      className="icon-btn mini-btn danger"
-                      title="Hapus anggota"
-                      aria-label={`Hapus ${person.full_name}`}
-                      onClick={() => onRemoveMember?.(person)}
+                      className="btn btn-secondary"
+                      disabled={memberActionBusy}
+                      onClick={() => {
+                        setPasswordUserId('');
+                        setMemberPassword('');
+                      }}
                     >
-                      <Trash2 size={14} />
+                      Batal
                     </button>
-                  )}
-                </div>
+                  </form>
+                )}
               </div>
             );
           })}
           {!team.length && (
             <div className="empty-state">
-              Belum ada data anggota. Pastikan profil pengguna sudah ditautkan ke perusahaan.
+              Belum ada anggota di workspace ini. Buat akun Karyawan untuk mulai mengelola aksesnya.
+            </div>
+          )}
+          {team.length > 0 && !team.some((person) => person.role !== 'admin') && (
+            <div className="empty-state">
+              Belum ada akun Karyawan. Tambahkan akun di bawah untuk menampilkan opsi password,
+              ubah role, dan hapus.
             </div>
           )}
         </div>
       </section>
 
-      {!isSupabaseConfigured ? (
-        <section className="panel team-guide">
-          <div className="guide-title">
-            <UserPlus />
-            <div>
-              <h3>Tambah akun anggota (Mode Lokal)</h3>
-              <p>Akun baru langsung bisa dipakai untuk login di perangkat ini.</p>
-            </div>
+      <section className="panel team-guide">
+        <div className="guide-title">
+          <UserPlus />
+          <div>
+            <h3>Tambah akun Karyawan</h3>
+            <p>
+              {isSupabaseConfigured
+                ? 'Akun langsung aktif dan tertaut ke data RJM.'
+                : 'Akun baru hanya tersedia di browser/perangkat ini.'}
+            </p>
           </div>
-          <form className="team-add-form" onSubmit={handleAdd}>
-            <input
-              required
-              placeholder="Nama lengkap"
-              value={form.full_name}
-              onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))}
-            />
-            <input
-              required
-              type="email"
-              placeholder="Email (misal: kasir@rjm.id)"
-              value={form.email}
-              onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-            />
-            <input
-              required
-              type="password"
-              minLength={6}
-              placeholder="Password (min. 6 karakter)"
-              value={form.password}
-              onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-            />
-            <select
-              value={form.role}
-              onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
-            >
-              <option value="staff">Karyawan</option>
-              <option value="admin">Admin</option>
-            </select>
-            <button type="submit" className="btn btn-primary" disabled={busy}>
-              <UserPlus size={15} /> {busy ? 'Menambah...' : 'Tambah anggota'}
-            </button>
-          </form>
-        </section>
-      ) : (
-        <section className="panel team-guide">
-          <div className="guide-title">
-            <MailPlus />
-            <div>
-              <h3>Tambah akun karyawan</h3>
-              <p>Undang pengguna melalui Supabase Authentication agar akun tetap aman.</p>
-            </div>
-          </div>
-          <ol>
-            <li>Buka Supabase Dashboard → Authentication → Users.</li>
-            <li>
-              Pilih <b>Add user</b> atau <b>Invite user</b>, lalu masukkan email karyawan.
-            </li>
-            <li>Setelah akun dibuat, salin User UID dari daftar pengguna.</li>
-            <li>Ambil UUID perusahaan dari tabel companies, lalu jalankan SQL berikut:</li>
-          </ol>
-          <pre>{`select id, name from public.companies;\n\nupdate public.profiles\nset company_id = 'COMPANY-UUID', role = 'staff'\nwhere user_id = 'USER-UUID-KARYAWAN';`}</pre>
-          <div className="info-note">
-            <Info size={16} /> Penautan akun dilakukan oleh pengelola tepercaya melalui SQL Editor.
-            Jangan bagikan service_role key ke browser atau karyawan.
-          </div>
-        </section>
-      )}
+        </div>
+        <form className="team-add-form" onSubmit={handleAdd}>
+          <input
+            required
+            placeholder="Nama lengkap"
+            value={form.full_name}
+            onChange={(e) => setForm((current) => ({ ...current, full_name: e.target.value }))}
+          />
+          <input
+            required
+            type="email"
+            placeholder="Email"
+            value={form.email}
+            onChange={(e) => setForm((current) => ({ ...current, email: e.target.value }))}
+          />
+          <input
+            required
+            type="password"
+            minLength={8}
+            placeholder="Password (min. 8 karakter)"
+            value={form.password}
+            onChange={(e) => setForm((current) => ({ ...current, password: e.target.value }))}
+          />
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            <UserPlus size={15} /> {busy ? 'Menambah...' : 'Tambah Karyawan'}
+          </button>
+        </form>
+      </section>
     </div>
   );
 }

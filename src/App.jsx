@@ -7,16 +7,23 @@ import Topbar from './components/Topbar';
 import TransactionModal from './components/TransactionModal';
 import ReceivableModal from './components/ReceivableModal';
 import PaymentModal from './components/PaymentModal';
+import InvoiceModal from './components/InvoiceModal';
+import InvoicePreviewModal from './components/InvoicePreviewModal';
 import Dashboard from './pages/Dashboard';
 import Transactions from './pages/Transactions';
 import Receivables from './pages/Receivables';
+import Invoices from './pages/Invoices';
 import Reports from './pages/Reports';
 import Team from './pages/Team';
+import ActivityLogs from './pages/ActivityLogs';
 import {
   addTeamMember,
+  convertInvoiceToReceivable,
+  deleteInvoice,
   deleteReceivable,
   deleteTransaction,
   getData,
+  getActivityLogs,
   getLocalSessionUser,
   getMyProfile,
   getTeam,
@@ -24,10 +31,14 @@ import {
   payReceivable,
   removeTeamMember,
   resetDemoData,
+  saveInvoice,
   saveReceivable,
   saveTransaction,
-  updateMemberRole,
+  updateInvoice,
+  updateInvoiceStatus,
   updateReceivable,
+  updateTeamMemberPassword,
+  updateTeamMemberRole,
   updateTransaction,
 } from './lib/data';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
@@ -37,8 +48,10 @@ const pageMeta = {
   income: ['Uang Masuk', 'Pantau pemasukan yang sudah diterima'],
   expense: ['Uang Keluar', 'Kelola pengeluaran operasional bisnis'],
   receivables: ['Piutang', 'Pantau tagihan pelanggan'],
+  invoices: ['Invoicing', 'Buat faktur dan kelola tagihan pelanggan'],
   reports: ['Laporan', 'Lihat ringkasan performa keuangan bisnis'],
   team: ['Tim & Akses', 'Kelola pengguna perusahaan'],
+  logs: ['Log Aktivitas', 'Riwayat aktivitas di akun perusahaan'],
 };
 
 export default function App() {
@@ -48,6 +61,8 @@ export default function App() {
     transactions: [],
     receivables: [],
     payments: [],
+    invoices: [],
+    invoicesReady: true,
     demo: !isSupabaseConfigured,
   });
   const [loading, setLoading] = useState(true);
@@ -60,6 +75,8 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [team, setTeam] = useState([]);
+  const [activityLogs, setActivityLogs] = useState([]);
+  const [activityLogsLoading, setActivityLogsLoading] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -76,6 +93,18 @@ export default function App() {
       setError(e.message || 'Gagal memuat data.');
     } finally {
       setLoading(false);
+    }
+  }, []);
+
+  const loadActivityLogs = useCallback(async () => {
+    setActivityLogsLoading(true);
+    try {
+      setError('');
+      setActivityLogs(await getActivityLogs());
+    } catch (e) {
+      setError(e.message || 'Gagal memuat log aktivitas.');
+    } finally {
+      setActivityLogsLoading(false);
     }
   }, []);
 
@@ -106,6 +135,13 @@ export default function App() {
       setLoading(false);
     }
   }, [user, authReady, refresh]);
+
+  const isAdmin = profile?.role === 'admin';
+  const safePage = ['team', 'logs'].includes(page) && !isAdmin ? 'dashboard' : page;
+
+  useEffect(() => {
+    if (safePage === 'logs' && isAdmin) loadActivityLogs();
+  }, [safePage, isAdmin, loadActivityLogs]);
 
   function flashNotice(msg) {
     setNotice(msg);
@@ -157,6 +193,39 @@ export default function App() {
     }
   }
 
+  async function handleSaveInvoice(payload, editId) {
+    if (editId) {
+      await updateInvoice(editId, payload);
+      flashNotice('Invoice berhasil diperbarui.');
+    } else {
+      await saveInvoice(payload);
+      flashNotice('Invoice baru berhasil dibuat.');
+    }
+    await refresh();
+  }
+
+  async function handleInvoiceStatusChange(invoice, status) {
+    try {
+      setError('');
+      await updateInvoiceStatus(invoice.id, status);
+      flashNotice(`Status invoice ${invoice.invoice_number} diperbarui.`);
+      await refresh();
+    } catch (e) {
+      setError(e.message || 'Gagal memperbarui status invoice.');
+    }
+  }
+
+  async function handleConvertInvoiceToReceivable(invoice) {
+    try {
+      setError('');
+      await convertInvoiceToReceivable(invoice);
+      flashNotice(`Invoice ${invoice.invoice_number} dicatat ke daftar Piutang.`);
+      await refresh();
+    } catch (e) {
+      setError(e.message || 'Gagal mencatat invoice ke piutang.');
+    }
+  }
+
   async function handleAddMember(form) {
     try {
       setError('');
@@ -168,14 +237,16 @@ export default function App() {
     }
   }
 
-  async function handleRoleChange(userId, role) {
+  async function handleUpdateMemberPassword(person, password) {
     try {
       setError('');
-      await updateMemberRole(userId, role);
-      flashNotice('Peran anggota diperbarui.');
+      await updateTeamMemberPassword(person.user_id, password);
+      flashNotice(`Password akun ${person.full_name} berhasil diperbarui.`);
       await refresh();
+      return true;
     } catch (e) {
-      setError(e.message || 'Gagal mengubah peran.');
+      setError(e.message || 'Gagal memperbarui password.');
+      return false;
     }
   }
 
@@ -217,16 +288,47 @@ export default function App() {
     });
   }
 
+  function askDeleteInvoice(inv) {
+    setConfirmState({
+      title: 'Hapus invoice ini?',
+      message: `Invoice "${inv.invoice_number}" untuk "${inv.customer_name}" akan dihapus permanen.`,
+      confirmLabel: 'Hapus invoice',
+      danger: true,
+      action: async () => {
+        await deleteInvoice(inv.id);
+        flashNotice('Invoice dihapus.');
+        await refresh();
+      },
+    });
+  }
+
   function askRemoveMember(person) {
     setConfirmState({
       title: 'Hapus anggota tim?',
-      message: `Akun "${person.full_name}" tidak akan bisa login lagi.`,
+      message: `Akun "${person.full_name}" akan dihapus permanen dan tidak bisa login lagi. Transaksi, piutang, invoice, dan log tetap disimpan; nama pembuat pada data keuangan yang terkait akan dikosongkan.`,
       confirmLabel: 'Hapus akun',
       danger: true,
       action: async () => {
         await removeTeamMember(person.user_id);
         flashNotice('Anggota tim dihapus.');
         await refresh();
+      },
+    });
+  }
+
+  function askChangeMemberRole(person, role) {
+    const promoting = role === 'admin';
+    setConfirmState({
+      title: promoting ? 'Jadikan akun Admin?' : 'Turunkan role menjadi Karyawan?',
+      message: promoting
+        ? `"${person.full_name}" akan mendapat akses Admin. Role Admin Anda dan Admin lainnya tidak berubah.`
+        : `"${person.full_name}" akan kehilangan akses Admin, tetapi akunnya tetap dapat digunakan sebagai Karyawan.`,
+      confirmLabel: promoting ? 'Jadikan Admin' : 'Jadikan Karyawan',
+      danger: !promoting,
+      action: async () => {
+        await updateTeamMemberRole(person.user_id, role);
+        await refresh();
+        flashNotice(`Role ${person.full_name} diubah menjadi ${promoting ? 'Admin' : 'Karyawan'}.`);
       },
     });
   }
@@ -273,14 +375,12 @@ export default function App() {
       <AuthScreen
         onSuccess={(loggedInUser) => {
           setUser(loggedInUser);
-          setProfile(loggedInUser);
+          setProfile(isSupabaseConfigured ? null : loggedInUser);
         }}
       />
     );
   }
 
-  const isAdmin = profile?.role === 'admin';
-  const safePage = page === 'team' && !isAdmin ? 'dashboard' : page;
   const [title, subtitle] = pageMeta[safePage];
 
   return (
@@ -328,11 +428,11 @@ export default function App() {
           </div>
         )}
 
-        {!data.demo && profile && !profile.company_id && (
+        {!data.demo && !loading && profile && !profile.company_id && (
           <div className="error-banner global-error">
             <span>
-              Akun ini belum ditautkan ke perusahaan. Jalankan SQL penautan untuk User ID:{' '}
-              <code>{profile.user_id}</code> di Supabase SQL Editor.
+              Profil akun ini belum tertaut ke data RJM. Pastikan migrasi akun RJM sudah diterapkan
+              ke database Supabase.
             </span>
           </div>
         )}
@@ -406,6 +506,19 @@ export default function App() {
                 isAdmin={isAdmin}
               />
             )}
+            {safePage === 'invoices' && (
+              <Invoices
+                items={data.invoices || []}
+                invoicesReady={data.invoicesReady !== false}
+                onAdd={() => setModal({ kind: 'invoice' })}
+                onEdit={(inv) => setModal({ kind: 'invoice', initial: inv })}
+                onDelete={askDeleteInvoice}
+                onPreview={(inv) => setModal({ kind: 'invoice-preview', invoice: inv })}
+                onStatusChange={handleInvoiceStatusChange}
+                onConvertReceivable={handleConvertInvoiceToReceivable}
+                isAdmin={isAdmin}
+              />
+            )}
             {safePage === 'reports' && (
               <Reports transactions={data.transactions} receivables={data.receivables} />
             )}
@@ -414,8 +527,16 @@ export default function App() {
                 team={team}
                 profile={profile}
                 onAddMember={handleAddMember}
-                onChangeRole={handleRoleChange}
+                onUpdatePassword={handleUpdateMemberPassword}
                 onRemoveMember={askRemoveMember}
+                onChangeRole={askChangeMemberRole}
+              />
+            )}
+            {safePage === 'logs' && isAdmin && (
+              <ActivityLogs
+                logs={activityLogs}
+                loading={activityLogsLoading}
+                onRefresh={loadActivityLogs}
               />
             )}
           </>
@@ -452,6 +573,22 @@ export default function App() {
           item={modal.item}
           onClose={() => setModal(null)}
           onSave={handlePayment}
+        />
+      )}
+
+      {modal?.kind === 'invoice' && (
+        <InvoiceModal
+          initial={modal.initial || null}
+          existingInvoices={data.invoices || []}
+          onClose={() => setModal(null)}
+          onSave={handleSaveInvoice}
+        />
+      )}
+
+      {modal?.kind === 'invoice-preview' && (
+        <InvoicePreviewModal
+          invoice={modal.invoice}
+          onClose={() => setModal(null)}
         />
       )}
 

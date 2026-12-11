@@ -1,11 +1,13 @@
-import { Download, CalendarRange, TrendingUp, TrendingDown } from 'lucide-react';
+import { Download, CalendarRange, TrendingUp, TrendingDown, Loader2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { rupiah, today } from '../utils/format';
+import { rupiah, today, dateLabel } from '../utils/format';
 
 export default function Reports({ transactions, receivables }) {
   const [mode, setMode] = useState('all');
   const [start, setStart] = useState(today().slice(0, 7) + '-01');
   const [end, setEnd] = useState(today());
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
 
   const rows = useMemo(() => {
     const now = new Date();
@@ -53,31 +55,6 @@ export default function Reports({ transactions, receivables }) {
     return { income: groupBy('income'), expense: groupBy('expense') };
   }, [rows]);
 
-  function exportCsv() {
-    const data = [
-      ['Tanggal', 'Jenis', 'Kategori', 'Keterangan', 'Metode', 'Nominal'],
-      ...rows.map((t) => [
-        t.transaction_date,
-        t.type === 'income' ? 'Uang Masuk' : 'Uang Keluar',
-        t.category,
-        t.description,
-        t.payment_method,
-        t.amount,
-      ]),
-    ];
-    const csv = data
-      .map((r) => r.map((v) => `"${String(v ?? '').replaceAll('"', '""')}"`).join(','))
-      .join('\n');
-    const url = URL.createObjectURL(
-      new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' })
-    );
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `laporan-rjm-${mode === 'range' ? `${start}-sd-${end}` : mode}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
   const periodLabel =
     mode === 'all'
       ? 'Seluruh transaksi yang tercatat'
@@ -85,7 +62,26 @@ export default function Reports({ transactions, receivables }) {
         ? 'Transaksi bulan berjalan'
         : mode === 'week'
           ? 'Transaksi 7 hari terakhir'
-          : `Periode ${start} sampai ${end}`;
+          : `Periode ${dateLabel(start)} sampai ${dateLabel(end)}`;
+
+  async function handleExport() {
+    setExporting(true);
+    setExportError('');
+    try {
+      const { exportFinancialReport } = await import('../utils/exportExcel');
+      await exportFinancialReport({
+        transactions: rows,
+        outstanding,
+        periodLabel,
+        filename: `laporan-keuangan-rjm-${mode === 'range' ? `${start}-sd-${end}` : mode === 'all' ? 'semua' : mode === 'month' ? 'bulan-ini' : '7-hari'}.xlsx`,
+      });
+    } catch (err) {
+      console.error(err);
+      setExportError('Gagal membuat file Excel. Coba lagi.');
+    } finally {
+      setExporting(false);
+    }
+  }
 
   return (
     <div className="page-content">
@@ -95,10 +91,12 @@ export default function Reports({ transactions, receivables }) {
           <h2>Laporan keuangan</h2>
           <p>Rekap seluruh transaksi atau tentukan rentang tanggal sendiri.</p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={exportCsv}>
-          <Download size={17} /> Export CSV
+        <button type="button" className="btn btn-primary" onClick={handleExport} disabled={exporting}>
+          {exporting ? <Loader2 size={17} className="spin" /> : <Download size={17} />}
+          {exporting ? 'Menyiapkan...' : 'Export Excel'}
         </button>
       </div>
+      {exportError && <div className="error-banner export-error">{exportError}</div>}
 
       <section className="panel report-filter">
         <div>

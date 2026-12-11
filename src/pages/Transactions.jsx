@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, Plus, Search, Pencil, Trash2, Download } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Plus, Search, Pencil, Trash2, Download, Loader2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { rupiah, dateLabel } from '../utils/format';
 
@@ -42,25 +42,31 @@ export default function Transactions({
 
   const income = type === 'income';
 
-  function exportCsv() {
-    const header = ['Tanggal', 'Jenis', 'Kategori', 'Keterangan', 'Metode', 'Nominal'];
-    const rows = filtered.map((t) => [
-      t.transaction_date,
-      income ? 'Uang Masuk' : 'Uang Keluar',
-      t.category,
-      t.description,
-      t.payment_method || 'Tunai',
-      t.amount,
-    ]);
-    const csv = [header, ...rows]
-      .map((r) => r.map((v) => `"${String(v ?? '').replaceAll('"', '""')}"`).join(','))
-      .join('\n');
-    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${income ? 'uang-masuk' : 'uang-keluar'}-rjm.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
+
+  async function handleExport() {
+    setExporting(true);
+    setExportError('');
+    const filters = [
+      category !== 'all' && `Kategori: ${category}`,
+      method !== 'all' && `Metode: ${method}`,
+      query && `Pencarian: "${query}"`,
+    ].filter(Boolean);
+    try {
+      const { exportTransactionList } = await import('../utils/exportExcel');
+      await exportTransactionList({
+        transactions: filtered,
+        type,
+        filterLabel: filters.length ? filters.join(' · ') : 'Semua transaksi',
+        filename: `${income ? 'uang-masuk' : 'uang-keluar'}-rjm-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      });
+    } catch (err) {
+      console.error(err);
+      setExportError('Gagal membuat file Excel. Coba lagi.');
+    } finally {
+      setExporting(false);
+    }
   }
 
   return (
@@ -76,14 +82,17 @@ export default function Transactions({
           </p>
         </div>
         <div className="intro-actions">
-          <button type="button" className="btn btn-light" onClick={exportCsv}>
-            <Download size={16} /> Export CSV
+          <button type="button" className="btn btn-light" onClick={handleExport} disabled={exporting}>
+            {exporting ? <Loader2 size={16} className="spin" /> : <Download size={16} />}
+            {exporting ? 'Menyiapkan...' : 'Export Excel'}
           </button>
           <button type="button" className="btn btn-primary" onClick={onAdd}>
             <Plus size={17} /> Catat {income ? 'pemasukan' : 'pengeluaran'}
           </button>
         </div>
       </div>
+
+      {exportError && <div className="error-banner export-error">{exportError}</div>}
 
       <div className="summary-strip">
         <div className={`summary-icon ${income ? 'green-bg' : 'red-bg'}`}>

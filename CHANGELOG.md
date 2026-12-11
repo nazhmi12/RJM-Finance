@@ -4,6 +4,17 @@ Semua perubahan penting pada aplikasi dicatat di sini, dari yang terbaru.
 
 ## 11 Desember 2026
 
+### Export laporan ke Excel dengan desain dan logo
+- Tombol **Export CSV** diganti menjadi **Export Excel (.xlsx)** di halaman Laporan, Uang Masuk, dan Uang Keluar.
+- File Excel memakai desain RJM: header hijau dengan logo CV Rizky Jaya Mandiri, periode laporan, dan waktu cetak.
+- Kotak ringkasan berwarna: uang masuk, uang keluar, saldo bersih, dan sisa piutang.
+- Tabel rincian transaksi dengan format Rupiah, tanggal berbahasa Indonesia, baris belang, kolom uang masuk dan keluar terpisah, baris total, filter, dan header yang tetap terlihat saat di-scroll.
+- Laporan punya sheet kedua **Per Kategori** berisi pemasukan dan pengeluaran per kategori beserta porsinya.
+- Siap cetak di kertas A4: lebar pas satu halaman, header tabel diulang di tiap halaman, dan nomor halaman di footer.
+- Export Uang Masuk/Keluar mengikuti filter yang sedang aktif (kategori, metode, pencarian).
+- Library ExcelJS hanya diunduh saat tombol export ditekan, jadi halaman lain tidak bertambah berat.
+- Kode: `src/utils/exportExcel.js`.
+
 ### Grafik arus kas: ayam jalan mengikuti kursor
 - Titik-titik grafik Arus kas di Dashboard kini memakai emoji: 🐓 untuk uang masuk dan 🍗 untuk uang keluar. Legend grafik ikut memakai emoji yang sama.
 - Saat kursor digerakkan di atas grafik, 🐓 berjalan mulus di sepanjang garis uang masuk dan menghadap ke arah geraknya. 🍗 ikut berjalan di garis uang keluar. Di HP, ayam pindah ke titik yang disentuh.

@@ -7,7 +7,7 @@ Aplikasi pencatatan keuangan sederhana dengan React + Vite + Supabase.
 - Catat pemasukan dan pengeluaran.
 - Catat piutang tanpa menganggapnya sebagai uang masuk.
 - Catat pembayaran piutang sebagian atau penuh. Setiap pembayaran otomatis menjadi transaksi pemasukan dan mengurangi sisa piutang.
-- Riwayat transaksi dan laporan bulanan.
+- Riwayat transaksi dan laporan bulanan, bisa di-export ke Excel (.xlsx) berdesain dengan logo perusahaan.
 - Log aktivitas khusus admin untuk perubahan transaksi, piutang, invoice, dan akses anggota.
 - Admin memakai username/password dan dapat mengelola akun Admin/Karyawan lain. Akun Superadmin utama dilindungi dari perubahan oleh Admin biasa.
 - Data demo lokal jika Supabase belum dikonfigurasi.

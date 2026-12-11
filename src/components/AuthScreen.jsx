@@ -64,7 +64,19 @@ export default function AuthScreen({ onSuccess }) {
   const isLocked = lockUntil > Date.now();
 
   return (
-    <div className="auth-screen">
+    <div className="auth-screen auth-split">
+      <div className="auth-media" aria-hidden="true">
+        <video
+          className="auth-video"
+          src="/media/login-ayam.mp4"
+          poster="/media/login-ayam.jpg"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+        />
+      </div>
       <div className="auth-card">
         <div className="brand-mark auth-mark">🐓</div>
         <span className="eyebrow">CV RIZKY JAYA MANDIRI</span>

@@ -993,3 +993,68 @@ dialog.modal-dialog-wide {
   font-size: 10px;
   color: #8b8d84;
 }
+
+/* Login dengan video */
+.auth-split {
+  display: grid;
+  grid-template-columns: minmax(0, 780px) minmax(0, 390px);
+  justify-content: center;
+  align-items: center;
+  gap: 48px;
+  padding: 32px;
+}
+
+.auth-split > * {
+  min-width: 0;
+}
+
+.auth-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #f8e8d4;
+  box-shadow: 0 20px 60px #293b2918;
+}
+
+.auth-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.auth-split .auth-card {
+  justify-self: center;
+}
+
+@media (max-width: 900px) {
+  .auth-split {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: start;
+    gap: 18px;
+    padding: 16px;
+  }
+
+  .auth-media {
+    border-radius: 16px;
+    max-width: 560px;
+  }
+
+  .auth-split .auth-card {
+    width: 100%;
+    max-width: 390px;
+    padding: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-video {
+    display: none;
+  }
+
+  .auth-media {
+    background: #f8e8d4 url('/media/login-ayam.jpg') center / cover no-repeat;
+  }
+}

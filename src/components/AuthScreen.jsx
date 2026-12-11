@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Eye, EyeOff, Lock } from 'lucide-react';
 import { loginUser } from '../lib/data';
+import ThemeToggle from './ThemeToggle';
 
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_SECONDS = 30;
@@ -104,6 +105,7 @@ export default function AuthScreen({ onSuccess }) {
       </aside>
 
       <main className="auth-form-side">
+      <ThemeToggle className="auth-theme-toggle" />
       <div className="auth-card">
         <span className="eyebrow">SELAMAT DATANG</span>
         <h1>Masuk ke RJM Finance</h1>

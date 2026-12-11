@@ -1,0 +1,106 @@
+/* Theme tokens and hand-tuned dark-mode rules.
+   Per-component dark colors live in theme-dark.generated.css (npm run theme:dark). */
+
+:root {
+  color-scheme: light;
+  --chart-grid: #eeeae1;
+  --chart-tick: #99958c;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #eee8dd;
+  --chart-tooltip-text: #282b25;
+  --chart-dot-ring: #ffffff;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  background: #121614;
+  --chart-grid: #2a312d;
+  --chart-tick: #8d968f;
+  --chart-tooltip-bg: #1b201d;
+  --chart-tooltip-border: #2f3833;
+  --chart-tooltip-text: #e3e6e1;
+  --chart-dot-ring: #1b201d;
+}
+
+body {
+  background: inherit;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Page backgrounds sit below the card surfaces. */
+:root[data-theme='dark'] body,
+:root[data-theme='dark'] .app-shell,
+:root[data-theme='dark'] .auth-screen {
+  background: #121614;
+}
+
+:root[data-theme='dark'] .auth-split,
+:root[data-theme='dark'] .auth-form-side {
+  background: #161b18;
+}
+
+:root[data-theme='dark'] .auth-panel {
+  background: #1c3d2e;
+}
+
+:root[data-theme='dark'] .welcome-banner {
+  background: #1c3d2e;
+}
+
+:root[data-theme='dark'] input::placeholder,
+:root[data-theme='dark'] textarea::placeholder {
+  color: #6f7771;
+}
+
+:root[data-theme='dark'] .btn-white {
+  background: #f1f4ef;
+  color: #1f4a35;
+}
+
+:root[data-theme='dark'] .modal,
+:root[data-theme='dark'] .notif-popover {
+  box-shadow: 0 20px 70px #00000080;
+}
+
+/* Theme toggle */
+.theme-toggle svg {
+  transition: transform 0.3s ease;
+}
+
+.theme-toggle:hover svg {
+  transform: rotate(-20deg);
+}
+
+.auth-theme-toggle {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+
+.auth-form-side {
+  position: relative;
+}
+
+/* Chart: recharts writes colors as SVG attributes, which CSS overrides. */
+.chart-wrap .recharts-cartesian-grid line {
+  stroke: var(--chart-grid);
+}
+
+.chart-wrap .recharts-cartesian-axis-tick-value {
+  fill: var(--chart-tick);
+}
+
+.chicken-dot {
+  pointer-events: none;
+  user-select: none;
+}
+
+.chart-legend .legend-emoji {
+  font-size: 13px;
+  margin-left: 8px;
+}
+
+/* The split login form has no card surface of its own. */
+:root[data-theme='dark'] .auth-split .auth-card {
+  background: transparent;
+}

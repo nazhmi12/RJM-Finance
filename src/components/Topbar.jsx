@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, Bell, CalendarDays, LogOut, Wallet, CheckCircle2 } from 'lucide-react';
 import { rupiah, dateLabel, today } from '../utils/format';
+import ThemeToggle from './ThemeToggle';
 
 export default function Topbar({
   title,
@@ -61,6 +62,8 @@ export default function Topbar({
           <CalendarDays size={16} />
           {date}
         </div>
+
+        <ThemeToggle />
 
         <div className="notif-wrap" ref={notifRef}>
           <button

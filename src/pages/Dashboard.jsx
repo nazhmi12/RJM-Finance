@@ -19,8 +19,8 @@ export default function Dashboard({ transactions, receivables, onAddIncome, onAd
       <StatCard title="Sisa piutang" value={rupiah(debt)} note={`${receivables.filter(r=>r.status!=='paid').length} tagihan belum lunas`} icon={TrendingUp} tone="purple"/>
     </div>
     <div className="dashboard-grid">
-      <section className="panel chart-panel"><div className="panel-heading"><div><h3>Arus kas</h3><p>Aktivitas keuangan 7 hari terakhir</p></div><span className="chart-legend"><i className="legend-income"/> Masuk <i className="legend-expense"/> Keluar</span></div>
-        <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chart} margin={{top:12,right:8,left:-18,bottom:0}}><defs><linearGradient id="incomeFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3a9b70" stopOpacity={.2}/><stop offset="95%" stopColor="#3a9b70" stopOpacity={0}/></linearGradient></defs><CartesianGrid strokeDasharray="3 5" vertical={false} stroke="#eeeae1"/><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{fill:'#99958c',fontSize:11}}/><YAxis axisLine={false} tickLine={false} tick={{fill:'#99958c',fontSize:10}} tickFormatter={v=>v>=1000000?`${(v/1000000).toFixed(1)}jt`:v>=1000?`${v/1000}k`:v}/><Tooltip formatter={v=>rupiah(v)} contentStyle={{border:'1px solid #eee8dd',borderRadius:12,fontSize:12}}/><Area type="monotone" dataKey="masuk" stroke="#3a9b70" strokeWidth={2.5} fill="url(#incomeFill)"/><Area type="monotone" dataKey="keluar" stroke="#e58a54" strokeWidth={2.5} fill="none"/></AreaChart></ResponsiveContainer></div>
+      <section className="panel chart-panel"><div className="panel-heading"><div><h3>Arus kas</h3><p>Aktivitas keuangan 7 hari terakhir</p></div><span className="chart-legend"><span className="legend-emoji" aria-hidden="true">🐓</span> Masuk <span className="legend-emoji" aria-hidden="true">🍗</span> Keluar</span></div>
+        <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chart} margin={{top:18,right:14,left:-18,bottom:4}}><defs><linearGradient id="incomeFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3a9b70" stopOpacity={.2}/><stop offset="95%" stopColor="#3a9b70" stopOpacity={0}/></linearGradient></defs><CartesianGrid strokeDasharray="3 5" vertical={false}/><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{fontSize:11}}/><YAxis axisLine={false} tickLine={false} tick={{fontSize:10}} tickFormatter={v=>v>=1000000?`${(v/1000000).toFixed(1)}jt`:v>=1000?`${v/1000}k`:v}/><Tooltip formatter={v=>rupiah(v)} contentStyle={TOOLTIP_STYLE} labelStyle={{color:'var(--chart-tooltip-text)'}} cursor={{stroke:'var(--chart-grid)'}}/><Area type="monotone" dataKey="masuk" name="Masuk" stroke="#3a9b70" strokeWidth={2.5} fill="url(#incomeFill)" dot={<ChickenDot emoji="🐓"/>} activeDot={<ChickenDot emoji="🐓" active/>}/><Area type="monotone" dataKey="keluar" name="Keluar" stroke="#e58a54" strokeWidth={2.5} fill="none" dot={<ChickenDot emoji="🍗"/>} activeDot={<ChickenDot emoji="🍗" active/>}/></AreaChart></ResponsiveContainer></div>
       </section>
       <section className="panel quick-panel"><div className="panel-heading"><div><h3>Akses cepat</h3><p>Catat aktivitas keuangan</p></div><div className="quick-icon"><Drumstick size={18}/></div></div>
         <button className="quick-action" onClick={onAddIncome}><span className="quick-symbol green-bg"><ArrowDownLeft/></span><span><b>Uang masuk</b><small>Catat pemasukan baru</small></span><ArrowRight className="quick-arrow"/></button>
@@ -32,6 +32,28 @@ export default function Dashboard({ transactions, receivables, onAddIncome, onAd
       <TransactionRows rows={recent}/>
     </section>
   </div>;
+}
+
+const TOOLTIP_STYLE = {
+  background: 'var(--chart-tooltip-bg)',
+  border: '1px solid var(--chart-tooltip-border)',
+  color: 'var(--chart-tooltip-text)',
+  borderRadius: 12,
+  fontSize: 12,
+};
+
+// Chart point drawn as an emoji instead of a plain circle.
+function ChickenDot({ cx, cy, emoji, active = false }) {
+  if (cx == null || cy == null || Number.isNaN(cx) || Number.isNaN(cy)) return null;
+  const size = active ? 24 : 17;
+  return (
+    <g className="chicken-dot">
+      {active && <circle cx={cx} cy={cy} r={15} fill="var(--chart-dot-ring)" opacity={0.9} />}
+      <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" fontSize={size}>
+        {emoji}
+      </text>
+    </g>
+  );
 }
 
 export function TransactionRows({rows}) {

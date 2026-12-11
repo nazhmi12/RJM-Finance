@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Check, Copy, Drumstick, Printer, X } from 'lucide-react';
+import { Check, Copy, Printer, X } from 'lucide-react';
 import { dateLabel, rupiah } from '../utils/format';
 
 const STATUS_LABELS = {
@@ -94,9 +94,13 @@ export default function InvoicePreviewModal({ invoice, onClose }) {
         <div className="invoice-sheet">
           <div className="invoice-sheet-header">
             <div className="invoice-brand">
-              <div className="brand-mark">
-                <Drumstick size={22} />
-              </div>
+              <img
+                className="brand-logo invoice-logo"
+                src="/brand/rjm-logo.png"
+                alt="Logo CV Rizky Jaya Mandiri"
+                width="52"
+                height="52"
+              />
               <div>
                 <strong>CV Rizky Jaya Mandiri</strong>
                 <small>RJM Finance · Pemasok Ayam Potong & Olahan</small>

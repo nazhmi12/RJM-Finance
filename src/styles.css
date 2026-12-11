@@ -1056,14 +1056,12 @@ dialog.modal-dialog-wide {
   gap: 12px;
 }
 
-.auth-panel-mark {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  background: #f9eadc;
-  display: grid;
-  place-items: center;
-  font-size: 23px;
+.auth-panel-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: block;
+  box-shadow: 0 0 0 3px #ffffff1f, 0 8px 20px #0b1f1555;
 }
 
 .auth-panel-brand strong {
@@ -1207,4 +1205,22 @@ dialog.modal-dialog-wide {
   .auth-media {
     background: #f8e8d4 url('/media/login-ayam.jpg') center / cover no-repeat;
   }
+}
+
+/* Logo brand */
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: block;
+  flex: none;
+  object-fit: cover;
+  box-shadow: 0 4px 12px #1d2b2322;
+}
+
+.invoice-logo {
+  width: 52px;
+  height: 52px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }

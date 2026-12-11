@@ -67,7 +67,13 @@ export default function AuthScreen({ onSuccess }) {
     <div className="auth-screen auth-split">
       <aside className="auth-panel">
         <div className="auth-panel-brand">
-          <span className="auth-panel-mark">🐓</span>
+          <img
+            className="auth-panel-logo"
+            src="/brand/rjm-logo.png"
+            alt="Logo CV Rizky Jaya Mandiri"
+            width="64"
+            height="64"
+          />
           <div>
             <strong>
               RJM <span>Finance</span>

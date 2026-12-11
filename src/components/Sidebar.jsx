@@ -1,4 +1,4 @@
-import { LayoutDashboard, ArrowDownLeft, ArrowUpRight, FileText, Wallet, Receipt, Drumstick, X, Users, LogOut, ClipboardList } from 'lucide-react';
+import { LayoutDashboard, ArrowDownLeft, ArrowUpRight, FileText, Wallet, Receipt, X, Users, LogOut, ClipboardList } from 'lucide-react';
 
 const links = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -22,7 +22,7 @@ export default function Sidebar({ page, setPage, open, setOpen, isAdmin, profile
       {open && <div className="mobile-scrim" onClick={() => setOpen(false)} />}
       <aside className={`sidebar ${open ? 'sidebar-open' : ''}`}>
         <div className="brand">
-          <div className="brand-mark"><Drumstick size={23} /></div>
+          <img className="brand-logo" src="/brand/rjm-logo.png" alt="Logo CV Rizky Jaya Mandiri" width="44" height="44" />
           <div>
             <strong>RJM<span> Finance</span></strong>
             <small>CV Rizky Jaya Mandiri</small>

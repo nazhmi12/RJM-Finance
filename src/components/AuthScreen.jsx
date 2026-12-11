@@ -65,21 +65,41 @@ export default function AuthScreen({ onSuccess }) {
 
   return (
     <div className="auth-screen auth-split">
-      <div className="auth-media" aria-hidden="true">
-        <video
-          className="auth-video"
-          src="/media/login-ayam.mp4"
-          poster="/media/login-ayam.jpg"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-        />
-      </div>
+      <aside className="auth-panel">
+        <div className="auth-panel-brand">
+          <span className="auth-panel-mark">🐓</span>
+          <div>
+            <strong>
+              RJM <span>Finance</span>
+            </strong>
+            <small>CV Rizky Jaya Mandiri</small>
+          </div>
+        </div>
+
+        <div className="auth-media" aria-hidden="true">
+          <video
+            className="auth-video"
+            src="/media/login-ayam.mp4"
+            poster="/media/login-ayam.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+          />
+        </div>
+
+        <div className="auth-panel-copy">
+          <h2>
+            Keuangan usaha ayam potong, <em>rapi setiap hari.</em>
+          </h2>
+          <p>Catat pemasukan, pengeluaran, piutang, dan invoice dalam satu dashboard.</p>
+        </div>
+      </aside>
+
+      <main className="auth-form-side">
       <div className="auth-card">
-        <div className="brand-mark auth-mark">🐓</div>
-        <span className="eyebrow">CV RIZKY JAYA MANDIRI</span>
+        <span className="eyebrow">SELAMAT DATANG</span>
         <h1>Masuk ke RJM Finance</h1>
         <p>Masuk menggunakan username Admin utama atau email akun karyawan.</p>
 
@@ -142,6 +162,7 @@ export default function AuthScreen({ onSuccess }) {
           <span>Akun dikelola Admin dan akses data terbatas untuk RJM</span>
         </div>
       </div>
+      </main>
     </div>
   );
 }

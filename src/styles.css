@@ -994,27 +994,105 @@ dialog.modal-dialog-wide {
   color: #8b8d84;
 }
 
-/* Login dengan video */
+/* Login split full-height */
 .auth-split {
   display: grid;
-  grid-template-columns: minmax(0, 780px) minmax(0, 390px);
-  justify-content: center;
-  align-items: center;
-  gap: 48px;
-  padding: 32px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  min-height: 100vh;
+  padding: 0;
+  background: #fff;
+  place-items: stretch;
 }
 
 .auth-split > * {
   min-width: 0;
 }
 
+.auth-panel {
+  position: relative;
+  overflow: hidden;
+  background: #244e3a;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 44px clamp(32px, 5vw, 72px);
+}
+
+.auth-panel::before,
+.auth-panel::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.auth-panel::before {
+  width: 520px;
+  height: 520px;
+  right: -180px;
+  top: -200px;
+  border: 1px solid #ffffff14;
+  box-shadow: 0 0 0 48px #ffffff07, 0 0 0 96px #ffffff04;
+}
+
+.auth-panel::after {
+  width: 360px;
+  height: 360px;
+  left: -140px;
+  bottom: -160px;
+  background: radial-gradient(circle, #e98b4733, transparent 70%);
+}
+
+.auth-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-panel-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.auth-panel-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #f9eadc;
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+}
+
+.auth-panel-brand strong {
+  display: block;
+  font: 800 18px 'Plus Jakarta Sans';
+  letter-spacing: -0.5px;
+}
+
+.auth-panel-brand strong span {
+  color: #f2ad70;
+}
+
+.auth-panel-brand small {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  letter-spacing: 0.4px;
+  color: #b9cdbf;
+}
+
 .auth-media {
   width: 100%;
+  max-width: 720px;
+  align-self: center;
   aspect-ratio: 16 / 9;
-  border-radius: 22px;
+  border-radius: 20px;
   overflow: hidden;
   background: #f8e8d4;
-  box-shadow: 0 20px 60px #293b2918;
+  box-shadow: 0 30px 70px #0b1f1566, 0 0 0 6px #ffffff12;
 }
 
 .auth-video {
@@ -1024,28 +1102,100 @@ dialog.modal-dialog-wide {
   display: block;
 }
 
-.auth-split .auth-card {
-  justify-self: center;
+.auth-panel-copy h2 {
+  font: 700 clamp(22px, 2.4vw, 32px) / 1.2 'Plus Jakarta Sans';
+  letter-spacing: -1px;
+  margin: 0 0 12px;
+  max-width: 520px;
 }
 
-@media (max-width: 900px) {
+.auth-panel-copy h2 em {
+  font-style: normal;
+  color: #f2ad70;
+}
+
+.auth-panel-copy p {
+  margin: 0;
+  max-width: 440px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #c6d2c8;
+}
+
+.auth-form-side {
+  display: grid;
+  place-items: center;
+  padding: 48px 32px;
+  background: #fff;
+}
+
+.auth-split .auth-card {
+  width: min(100%, 380px);
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  background: transparent;
+}
+
+.auth-split .auth-card h1 {
+  font-size: 26px;
+  letter-spacing: -0.8px;
+}
+
+.auth-split .auth-card > p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #8f9188;
+}
+
+.auth-split .auth-card input {
+  height: 46px;
+  font-size: 13px;
+  background: #fafaf7;
+}
+
+.auth-split .auth-card input:focus {
+  background: #fff;
+}
+
+.auth-split .auth-card label {
+  font-size: 11px;
+}
+
+.auth-split .auth-submit {
+  height: 48px;
+  font-size: 13px;
+  border-radius: 10px;
+  margin-top: 18px;
+}
+
+.auth-split .auth-security-note {
+  margin-top: 22px;
+  font-size: 11px;
+}
+
+@media (max-width: 960px) {
   .auth-split {
     grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    align-content: start;
-    gap: 18px;
-    padding: 16px;
+  }
+
+  .auth-panel {
+    gap: 22px;
+    padding: 24px 16px 28px;
+  }
+
+  .auth-panel-copy {
+    display: none;
   }
 
   .auth-media {
-    border-radius: 16px;
     max-width: 560px;
+    border-radius: 16px;
   }
 
-  .auth-split .auth-card {
-    width: 100%;
-    max-width: 390px;
-    padding: 22px;
+  .auth-form-side {
+    padding: 32px 16px 40px;
+    place-items: start center;
   }
 }
 

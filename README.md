@@ -11,6 +11,12 @@ Aplikasi pencatatan keuangan sederhana dengan React + Vite + Supabase.
 - Log aktivitas khusus admin untuk perubahan transaksi, piutang, invoice, dan akses anggota.
 - Admin memakai username/password dan dapat mengelola akun Admin/Karyawan lain. Akun Superadmin utama dilindungi dari perubahan oleh Admin biasa.
 - Data demo lokal jika Supabase belum dikonfigurasi.
+- Invoice dengan pratinjau siap cetak.
+- Mode terang dan gelap, tersimpan per browser dan mengikuti pengaturan perangkat secara default.
+- Grafik arus kas dengan titik emoji ayam yang berjalan mengikuti kursor.
+- Halaman login dengan video animasi dan logo CV Rizky Jaya Mandiri.
+
+Riwayat perubahan lengkap ada di [CHANGELOG.md](CHANGELOG.md).
 
 ## Menjalankan aplikasi
 1. Install Node.js versi LTS.
@@ -37,6 +43,13 @@ Aplikasi pencatatan keuangan sederhana dengan React + Vite + Supabase.
 - Akun Admin menggunakan alias internal `username@rjm.local` untuk autentikasi Supabase; tidak memerlukan Gmail dan tidak menerima email.
 - Mode tanpa kredensial Supabase hanya menyimpan data lokal pada browser/perangkat tersebut, bukan sinkronisasi antar pengguna.
 
+## Mode gelap
+Warna mode gelap dibuat otomatis dari `src/styles.css`. Setiap kali warna di file itu diubah, jalankan:
+```bash
+npm run theme:dark
+```
+Perintah ini memperbarui `src/theme-dark.generated.css` (jangan diedit manual). Penyesuaian manual mode gelap ditulis di `src/theme.css`.
+
 ## Struktur folder
 - `src/components/` komponen UI terpisah.
 - `src/pages/` halaman dashboard, transaksi, piutang, laporan.
@@ -44,6 +57,8 @@ Aplikasi pencatatan keuangan sederhana dengan React + Vite + Supabase.
 - `src/utils/` format rupiah dan tanggal.
 - `supabase/schema.sql` struktur database, indeks, dan RLS.
 - `api/` endpoint server untuk pembuatan dan pengelolaan akun Karyawan.
+- `public/brand/` logo dan favicon; `public/media/` video dan poster halaman login.
+- `scripts/gen-dark-theme.mjs` generator warna mode gelap.
 
 ## Aturan pencatatan
 Penjualan yang belum dibayar disimpan sebagai `receivables`, bukan sebagai pemasukan. Saat pembayaran dicatat, aplikasi membuat transaksi `income` sebesar nominal yang dibayar dan memperbarui `paid_amount` serta `status` piutang. Pembayaran sebagian didukung.

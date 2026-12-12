@@ -11,8 +11,9 @@ Semua perubahan penting pada aplikasi dicatat di sini, dari yang terbaru.
 - Grafik 7, 14, atau 30 hari: rata-rata nasional, provinsi pilihan, dan garis harga acuan pemerintah.
 - Status harga nasional dibanding harga acuan, plus selisih harga daging ayam vs ayam hidup.
 - Tabel harga per provinsi, diurutkan dari termahal, dengan selisih terhadap rata-rata nasional dan status dari Bapanas. Provinsi pilihan tersimpan di browser.
-- Data diambil lewat endpoint server `api/harga-ayam` dan disimpan di cache CDN Vercel. Harga hari yang sudah lewat cukup diambil sekali, sehingga aman dari batas 60 permintaan per menit milik Bapanas. Tidak perlu tabel database baru.
-- Kode: `src/pages/Bursa.jsx`, `src/lib/bursa.js`, `server/bapanas.js`, `api/harga-ayam.js`.
+- Data diambil langsung oleh browser dari API publik Panel Harga Bapanas (server Bapanas menolak IP di luar Indonesia, jadi server Vercel tidak bisa dipakai sebagai perantara). Harga hari yang sudah lewat disimpan di localStorage browser, sehingga aman dari batas 60 permintaan per menit milik Bapanas. Tidak perlu tabel database baru.
+- CSP `connect-src` ditambah `https://api-panelhargav2.badanpangan.go.id`.
+- Kode: `src/pages/Bursa.jsx`, `src/lib/bursa.js`.
 
 ## 11 Desember 2026
 

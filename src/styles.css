@@ -1529,8 +1529,25 @@ dialog.modal-dialog-wide {
 }
 
 .bursa-chart-wrap {
+  position: relative;
   height: 270px;
   margin-top: 6px;
+}
+
+.bursa-chart-progress {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f3f1ea;
+  color: #6f7469;
+  font-size: 10px;
+  font-weight: 600;
 }
 
 .bursa-loading {

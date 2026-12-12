@@ -80,6 +80,7 @@ export default function Bursa() {
   const [range, setRange] = useState(30);
   const [histories, setHistories] = useState({});
   const [progress, setProgress] = useState(null);
+  const [partial, setPartial] = useState({});
   const [historyError, setHistoryError] = useState('');
   const [province, setProvince] = useState(readSavedProvince);
   const [reloadKey, setReloadKey] = useState(0);
@@ -104,7 +105,10 @@ export default function Bursa() {
       setProgress({ komoditasId, done: 0, total: HISTORY_DAYS + 1 });
       fetchHistory(komoditasId, recentDates(HISTORY_DAYS), {
         signal,
-        onProgress: (done, total) => setProgress({ komoditasId, done, total }),
+        onProgress: (done, total, days) => {
+          setProgress({ komoditasId, done, total });
+          setPartial((prev) => ({ ...prev, [komoditasId]: days }));
+        },
       })
         .then((days) => {
           setHistories((prev) => ({ ...prev, [komoditasId]: days }));
@@ -116,6 +120,7 @@ export default function Bursa() {
         .finally(() => {
           loadingRef.current[komoditasId] = false;
           setProgress(null);
+          setPartial((prev) => ({ ...prev, [komoditasId]: undefined }));
         });
     },
     []
@@ -133,6 +138,7 @@ export default function Bursa() {
 
   function refresh() {
     setHistories({});
+    setPartial({});
     setSummary(null);
     setReloadKey((k) => k + 1);
   }
@@ -149,7 +155,7 @@ export default function Bursa() {
 
   const items = summary?.items || [];
   const selectedItem = items.find((i) => i.komoditasId === selected);
-  const history = histories[selected] || [];
+  const history = histories[selected] || partial[selected] || [];
   const latest = latestCompleteDay(history);
   const hap = latest?.hap || history.find((d) => d.hap)?.hap || null;
 
@@ -318,7 +324,12 @@ export default function Bursa() {
           </div>
 
           <div className="bursa-chart-wrap">
-            {loadingHistory ? (
+            {loadingHistory && history.length >= 2 && (
+              <span className="bursa-chart-progress">
+                <RefreshCw size={12} className="spin" /> Memuat riwayat {progress.done}/{progress.total} hari
+              </span>
+            )}
+            {loadingHistory && history.length < 2 ? (
               <div className="bursa-loading">
                 <RefreshCw size={18} className="spin" />
                 <span>
@@ -348,7 +359,7 @@ export default function Bursa() {
                     tick={{ fontSize: 10 }}
                     width={56}
                     domain={['auto', 'auto']}
-                    tickFormatter={(v) => `${Math.round(v / 1000)}rb`}
+                    tickFormatter={(v) => `${(v / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 })}rb`}
                   />
                   <Tooltip
                     formatter={(v, name) => [rupiah(v), name]}
@@ -375,6 +386,7 @@ export default function Bursa() {
                     dot={false}
                     activeDot={{ r: 5 }}
                     connectNulls
+                    isAnimationActive={!loadingHistory}
                   />
                   {province && (
                     <Line
@@ -386,6 +398,7 @@ export default function Bursa() {
                       dot={false}
                       activeDot={{ r: 4 }}
                       connectNulls
+                      isAnimationActive={!loadingHistory}
                     />
                   )}
                 </LineChart>

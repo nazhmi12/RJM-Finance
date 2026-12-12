@@ -729,6 +729,10 @@
 :root[data-theme="dark"] .bursa-legend .dash {
     border-top-color: #837865
 }
+:root[data-theme="dark"] .bursa-chart-progress {
+    background-color: #262d2a;
+    color: #b9bcb5
+}
 :root[data-theme="dark"] .bursa-loading {
     color: #acafa8
 }

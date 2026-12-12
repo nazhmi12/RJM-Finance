@@ -13,6 +13,7 @@ Aplikasi pencatatan keuangan sederhana dengan React + Vite + Supabase.
 - Data demo lokal jika Supabase belum dikonfigurasi.
 - Invoice dengan pratinjau siap cetak.
 - Mode terang dan gelap, tersimpan per browser dan mengikuti pengaturan perangkat secara default.
+- Bursa Harga Ayam: harga harian resmi dari Panel Harga Badan Pangan Nasional (ayam hidup, daging ayam, telur), grafik 30 hari, dan harga per provinsi.
 - Grafik arus kas dengan titik emoji ayam yang berjalan mengikuti kursor.
 - Halaman login dengan video animasi dan logo CV Rizky Jaya Mandiri.
 
@@ -38,7 +39,7 @@ Riwayat perubahan lengkap ada di [CHANGELOG.md](CHANGELOG.md).
 - Jika migrasi tersebut sudah dijalankan, jalankan ulang versi terbaru `20261203_single_admin_service_role.sql`. File ini mengaktifkan reset password, penghapusan akun non-Superadmin dengan riwayat keuangan tetap tersimpan, pengaturan role Admin/Karyawan, dan perlindungan Superadmin utama. Tidak ada tabel baru; nama pembuat transaksi yang terkait akun terhapus akan dikosongkan.
 - Untuk membuat Admin, di Supabase Dashboard → Authentication → Users pilih **Add user**. Gunakan email `superadmin@rjm.local` agar login bisa memakai username `superadmin`, lalu tetapkan password. Akun pertama otomatis menjadi Admin; setelah itu Admin membuat akun Karyawan dari halaman Tim.
 - Deploy melalui Vercel, lalu atur variabel server-only `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY`. Jangan awali variabel server dengan `VITE_` atau menaruh service role key di browser.
-- Jika menjalankan lokal dengan Supabase aktif, gunakan Vercel CLI (`vercel dev`) agar endpoint `/api/*` ikut berjalan. `npm run dev` hanya menjalankan Vite dan cocok untuk mode demo lokal.
+- Jika menjalankan lokal dengan Supabase aktif, gunakan Vercel CLI (`vercel dev`) agar endpoint `/api/*` ikut berjalan. `npm run dev` hanya menjalankan Vite dan cocok untuk mode demo lokal; pengecualiannya endpoint `/api/harga-ayam` (Bursa Harga Ayam), yang ikut dilayani oleh `npm run dev`.
 - URL aplikasi selalu menampilkan halaman login. Admin login memakai username (alamat internal `username@rjm.local`) atau email; Karyawan login memakai email dan password.
 - Akun Admin menggunakan alias internal `username@rjm.local` untuk autentikasi Supabase; tidak memerlukan Gmail dan tidak menerima email.
 - Mode tanpa kredensial Supabase hanya menyimpan data lokal pada browser/perangkat tersebut, bukan sinkronisasi antar pengguna.

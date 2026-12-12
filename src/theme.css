@@ -80,11 +80,13 @@ body {
 }
 
 /* Chart: recharts writes colors as SVG attributes, which CSS overrides. */
-.chart-wrap .recharts-cartesian-grid line {
+.chart-wrap .recharts-cartesian-grid line,
+.bursa-chart-wrap .recharts-cartesian-grid line {
   stroke: var(--chart-grid);
 }
 
-.chart-wrap .recharts-cartesian-axis-tick-value {
+.chart-wrap .recharts-cartesian-axis-tick-value,
+.bursa-chart-wrap .recharts-cartesian-axis-tick-value {
   fill: var(--chart-tick);
 }
 
@@ -157,4 +159,13 @@ body {
   .chart-walker.is-walking .chart-walker-body {
     animation: none;
   }
+}
+
+:root[data-theme='dark'] .price-ticker {
+  background: #1c3d2e;
+}
+
+:root[data-theme='dark'] .quote-skeleton i {
+  background: linear-gradient(90deg, #222a25, #2b342e, #222a25);
+  background-size: 200% 100%;
 }

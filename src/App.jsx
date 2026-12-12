@@ -16,6 +16,7 @@ import Invoices from './pages/Invoices';
 import Reports from './pages/Reports';
 import Team from './pages/Team';
 import ActivityLogs from './pages/ActivityLogs';
+import Bursa from './pages/Bursa';
 import {
   addTeamMember,
   convertInvoiceToReceivable,
@@ -50,6 +51,7 @@ const pageMeta = {
   receivables: ['Piutang', 'Pantau tagihan pelanggan'],
   invoices: ['Invoicing', 'Buat faktur dan kelola tagihan pelanggan'],
   reports: ['Laporan', 'Lihat ringkasan performa keuangan bisnis'],
+  bursa: ['Bursa Harga Ayam', 'Harga ayam harian dari Badan Pangan Nasional'],
   team: ['Tim & Akses', 'Kelola pengguna perusahaan'],
   logs: ['Log Aktivitas', 'Riwayat aktivitas di akun perusahaan'],
 };
@@ -522,6 +524,7 @@ export default function App() {
             {safePage === 'reports' && (
               <Reports transactions={data.transactions} receivables={data.receivables} />
             )}
+            {safePage === 'bursa' && <Bursa />}
             {safePage === 'team' && isAdmin && (
               <Team
                 team={team}

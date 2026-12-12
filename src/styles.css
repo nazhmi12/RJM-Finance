@@ -1234,3 +1234,531 @@ dialog.modal-dialog-wide {
   cursor: progress;
   transform: none;
 }
+
+/* Bursa harga ayam */
+.bursa-page .page-intro {
+  margin-bottom: 16px;
+}
+
+.price-ticker {
+  background: #244e3a;
+  color: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.price-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 28s linear infinite;
+}
+
+.price-ticker:hover .price-ticker-track {
+  animation-play-state: paused;
+}
+
+.price-ticker-group {
+  display: flex;
+  gap: 34px;
+  padding: 11px 17px;
+}
+
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ticker-item b {
+  color: #f2ad70;
+  font-weight: 700;
+}
+
+.ticker-item .quote-change.up {
+  color: #9be3b8;
+}
+
+.ticker-item .quote-change.down {
+  color: #ffb3a1;
+}
+
+.ticker-item .quote-change.flat {
+  color: #c6d2c8;
+}
+
+@keyframes ticker-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price-ticker-track {
+    animation: none;
+  }
+}
+
+.bursa-error {
+  margin-bottom: 14px;
+}
+
+.text-button.inline {
+  display: inline;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.quote-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.quote-card {
+  background: #fff;
+  border: 1px solid #efede6;
+  border-radius: 14px;
+  padding: 17px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.quote-card:hover {
+  border-color: #cfe0d4;
+  transform: translateY(-1px);
+}
+
+.quote-card.active {
+  border-color: #3a9b70;
+  box-shadow: 0 0 0 3px #3a9b7022;
+}
+
+.quote-top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.quote-top b {
+  display: block;
+  font: 700 12px 'Plus Jakarta Sans';
+  color: #2f3a32;
+}
+
+.quote-top small {
+  display: block;
+  font-size: 10px;
+  color: #9a9a91;
+  margin-top: 3px;
+}
+
+.quote-emoji {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #f8eee2;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  flex: none;
+}
+
+.quote-price {
+  font: 700 24px 'Plus Jakarta Sans';
+  letter-spacing: -0.8px;
+  color: #232822;
+}
+
+.quote-price small {
+  font-size: 12px;
+  font-weight: 600;
+  color: #9a9a91;
+  margin-left: 3px;
+  letter-spacing: 0;
+}
+
+.quote-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.quote-change.sm {
+  font-size: 10px;
+}
+
+.quote-change.up {
+  color: #2f8a5f;
+}
+
+.quote-change.down {
+  color: #c9573f;
+}
+
+.quote-change.flat {
+  color: #9a9a91;
+}
+
+.quote-note {
+  font-size: 10px;
+  color: #a09f97;
+}
+
+.quote-skeleton {
+  display: grid;
+  gap: 8px;
+}
+
+.quote-skeleton i {
+  display: block;
+  height: 14px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f1efe9, #f8f7f3, #f1efe9);
+  background-size: 200% 100%;
+  animation: skeleton-shine 1.2s ease-in-out infinite;
+}
+
+.quote-skeleton i:first-child {
+  height: 24px;
+  width: 70%;
+}
+
+.quote-skeleton.tall i {
+  height: 38px;
+  width: 100%;
+}
+
+@keyframes skeleton-shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.bursa-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(260px, 1fr);
+  gap: 14px;
+  margin-top: 15px;
+}
+
+.bursa-chart-panel {
+  padding: 18px;
+}
+
+.bursa-chart-head {
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.bursa-chart-head p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.segmented {
+  display: inline-flex;
+  background: #f4f2eb;
+  border-radius: 9px;
+  padding: 3px;
+  flex: none;
+}
+
+.segmented button {
+  border: 0;
+  background: transparent;
+  color: #7d7f76;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 7px;
+}
+
+.segmented button.active {
+  background: #fff;
+  color: #244e3a;
+  box-shadow: 0 1px 3px #1d2b2318;
+}
+
+.bursa-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 14px 0 4px;
+  font-size: 10px;
+  color: #7d7f76;
+}
+
+.bursa-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bursa-legend .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.bursa-legend .dot.national {
+  background: #3a9b70;
+}
+
+.bursa-legend .dot.province {
+  background: #e58a54;
+}
+
+.bursa-legend .dash {
+  width: 16px;
+  border-top: 2px dashed #9a8f7c;
+}
+
+.bursa-chart-wrap {
+  height: 270px;
+  margin-top: 6px;
+}
+
+.bursa-loading {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: #8d9187;
+  text-align: center;
+}
+
+.bursa-loading .progress-track {
+  width: 220px;
+}
+
+.bursa-loading .progress-track i {
+  transition: width 0.3s ease;
+}
+
+.bursa-side {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.hap-box {
+  display: grid;
+  gap: 11px;
+  background: #faf9f5;
+  border-radius: 11px;
+  padding: 14px;
+}
+
+.hap-box > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.hap-box small,
+.spread-box small {
+  font-size: 10px;
+  color: #8f9188;
+}
+
+.hap-box strong {
+  font: 700 14px 'Plus Jakarta Sans';
+}
+
+.hap-note {
+  margin: 2px 0 0;
+  font-size: 10px;
+  color: #7d7f76;
+  line-height: 1.5;
+}
+
+.price-status {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.price-status.ok {
+  background: #eaf4ed;
+  color: #2f8a5f;
+}
+
+.price-status.warn {
+  background: #fff3e5;
+  color: #b9772f;
+}
+
+.price-status.alert {
+  background: #fdeeea;
+  color: #c24b37;
+}
+
+.spread-box {
+  border: 1px dashed #e6dcc9;
+  border-radius: 11px;
+  padding: 13px 14px;
+}
+
+.spread-box strong {
+  display: block;
+  font: 700 18px 'Plus Jakarta Sans';
+  margin: 5px 0 6px;
+  color: #b8642a;
+}
+
+.spread-box p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.55;
+  color: #8f9188;
+}
+
+.province-picker {
+  display: grid;
+  gap: 7px;
+  margin-top: auto;
+}
+
+.province-picker > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #62665d;
+}
+
+.province-picker select {
+  height: 38px;
+  border: 1px solid #e9e7df;
+  border-radius: 8px;
+  padding: 0 10px;
+  background: #fff;
+  color: #41443d;
+  font-size: 11px;
+}
+
+.bursa-table-panel {
+  margin-top: 15px;
+}
+
+.bursa-table-panel td.rank {
+  color: #aaa69d;
+  width: 36px;
+}
+
+.province-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #3b403a;
+  font-weight: 600;
+  font-size: 10px;
+  text-align: left;
+}
+
+.province-link:hover {
+  color: #2f8a5f;
+  text-decoration: underline;
+}
+
+.bursa-table-panel td.vs.up {
+  color: #2f8a5f;
+  font-weight: 700;
+}
+
+.bursa-table-panel td.vs.down {
+  color: #c9573f;
+  font-weight: 700;
+}
+
+.bursa-table-panel tr.row-highlight td {
+  background: #fff6ec;
+}
+
+.bursa-source {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 10px;
+  line-height: 1.6;
+  color: #8f9188;
+  margin: 16px 2px 0;
+}
+
+.bursa-source svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.bursa-source a {
+  color: #2f8a5f;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+@media (max-width: 960px) {
+  .bursa-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .quote-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .quote-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 14px;
+    gap: 6px 10px;
+  }
+
+  .quote-card .quote-top {
+    grid-column: 1 / -1;
+  }
+
+  .quote-price {
+    font-size: 20px;
+  }
+
+  .quote-card .quote-change {
+    justify-self: end;
+  }
+
+  .quote-note {
+    grid-column: 1 / -1;
+  }
+
+  .bursa-chart-wrap {
+    height: 220px;
+  }
+}

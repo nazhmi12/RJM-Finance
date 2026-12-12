@@ -1,4 +1,4 @@
-import { LayoutDashboard, ArrowDownLeft, ArrowUpRight, FileText, Wallet, Receipt, X, Users, LogOut, ClipboardList } from 'lucide-react';
+import { LayoutDashboard, ArrowDownLeft, ArrowUpRight, FileText, Wallet, Receipt, X, Users, LogOut, ClipboardList, ChartCandlestick } from 'lucide-react';
 
 const links = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -7,6 +7,7 @@ const links = [
   { id: 'receivables', label: 'Piutang', icon: Wallet },
   { id: 'invoices', label: 'Invoicing', icon: Receipt },
   { id: 'reports', label: 'Laporan', icon: FileText },
+  { id: 'bursa', label: 'Bursa Harga Ayam', icon: ChartCandlestick },
 ];
 
 export default function Sidebar({ page, setPage, open, setOpen, isAdmin, profile, onLogout }) {
